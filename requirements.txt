@@ -1,0 +1,10 @@
+# Direct dependencies imported by notebooks/EDA.ipynb
+pandas
+numpy
+matplotlib
+seaborn
+scipy
+statsmodels
+
+# Notebook environment
+jupyter

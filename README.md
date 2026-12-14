@@ -110,7 +110,11 @@ The funnel charts, event analysis, and experiment comparisons are available in t
 
 1. Clone the repository.
 2. Place the source event file at data/logs_exp_us.csv locally. The data folder and source file are not committed to this repository.
-3. Install the libraries used in the notebook: pandas, numpy, matplotlib, seaborn, scipy, statsmodels, and jupyter.
+3. Install the project dependencies from the repository root:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
 4. Open notebooks/EDA.ipynb in Jupyter Notebook or JupyterLab.
 5. Run the notebook cells from top to bottom. If your local data location differs, update the pandas read_csv path.
 6. Review sql/analysis.sql for the SQL queries used in the project.

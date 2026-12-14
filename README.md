@@ -1,161 +1,129 @@
-# A/A/B Testing & Sales Funnel Analysis
+# Food App Funnel & A/A/B Experiment Analysis
+
+![SQL](https://img.shields.io/badge/SQL-Analysis-orange)
+![Python](https://img.shields.io/badge/Python-EDA-blue)
+![Statistics](https://img.shields.io/badge/Statistics-A%2FA%2FB%20Testing-purple)
+![Status](https://img.shields.io/badge/Status-Completed-success)
 
 ## Project Overview
 
-This project explores user behavior in a food-products company's mobile
-app. It combines **SQL-based data querying** with **Python exploratory
-data analysis (EDA)**, sales-funnel analysis, and an A/A/B experiment to
-investigate whether changing the app's fonts had a measurable effect on
-user behavior.
+This project analyses user behaviour in a food-products company's mobile application. It combines SQL querying and Python exploratory data analysis to understand the purchase journey and evaluate an A/A/B experiment designed to test whether changing the app's fonts affected user behaviour.
 
-The project uses event data to understand how users move through the
-purchase journey, identify where users drop off, and compare conversion
-behavior across three experiment groups.
+The analysis focuses on two product analytics tasks: identifying friction in the conversion funnel and assessing the experiment results using statistical hypothesis testing.
 
-## Business Questions
+## Business Problem
 
--   Which events occur most frequently in the app?
--   How many users reach each stage of the purchase funnel?
--   At which stage is the largest user drop-off?
--   Are the two control groups statistically similar?
--   Does the new font design (test group) produce a statistically
-    significant change in user behavior?
+The product team wants to understand where users leave the purchase journey. At the same time, designers are considering a new font for the app, while managers want evidence that the change will not negatively affect user behaviour.
 
-## Dataset
+The analysis therefore examines the conversion funnel and tests whether the new-font group behaved differently from the control groups.
 
-Each row represents a user action or event. The dataset includes the
-following fields:
+## Key Business Questions
 
-  Column             Description
-  ------------------ ----------------------------------------
-  `EventName`        Name of the event performed in the app
-  `DeviceIDHash`     Unique user identifier
-  `EventTimestamp`   Date and time of the event
-  `ExpId`            Experiment group assigned to the user
-
-The experiment groups are: - **246:** Control group A1 --- existing
-fonts - **247:** Control group A2 --- existing fonts - **248:** Test
-group B --- new fonts
-
-The dataset covers **July 25 to August 7, 2019**. Event activity becomes
-more complete and consistent from **August 1, 2019**, so the analysis
-focuses on **August 1--7, 2019**. During data validation, 413 duplicate
-records were identified and removed.
+- Which events are most common in the app?
+- How many users reach each stage of the purchase journey?
+- At which stage is the largest drop-off?
+- Do the two control groups behave similarly?
+- Is there statistical evidence that the new font changes user behaviour?
 
 ## Tools & Technologies
 
--   **SQL** --- querying and exploring data (see the `sql/` folder)
--   **Python** --- analysis workflow
--   **Pandas** --- data cleaning, manipulation, and aggregation
--   **NumPy** --- numerical operations
--   **Matplotlib** and **Seaborn** --- data visualization
--   **SciPy** --- statistical analysis
--   **Statsmodels** --- two-proportion z-tests
--   **Jupyter Notebook** --- documenting and running the analysis
+- **Querying:** SQL
+- **Programming and analysis:** Python, Pandas, NumPy
+- **Visualization:** Matplotlib, Seaborn
+- **Statistical analysis:** SciPy, Statsmodels
+- **Experiment testing:** two-proportion z-tests and Bonferroni correction
+- **Environment:** Jupyter Notebook
 
-## Project Workflow
+## Dataset
 
-1.  **SQL querying**
-    -   Use the SQL scripts in the `sql/` folder to query or explore the
-        data.
-    -   Review the SQL files to see the specific queries and questions
-        addressed.
-2.  **Data loading and preparation**
-    -   Load the event-log dataset.
-    -   Standardize column names.
-    -   Check for and remove duplicate records.
-3.  **Data exploration and validation**
-    -   Review event and user counts.
-    -   Calculate the average number of events per user.
-    -   Examine the time coverage and identify the period with more
-        complete data.
-    -   Filter the dataset to August 1--7, 2019.
-4.  **Sales funnel analysis**
-    -   Count events and unique users by event.
-    -   Build the main purchase journey:
-        `MainScreenAppear → OffersScreenAppear → CartScreenAppear → PaymentScreenSuccessful`
-    -   Calculate user conversion between funnel stages.
-    -   Identify the largest drop-off point.
-5.  **A/A/B experiment analysis**
-    -   Compare control groups 246 and 247 to check whether their
-        behavior is statistically similar.
-    -   Compare test group 248 with each control group and with the
-        combined control groups.
-    -   Use two-proportion z-tests to evaluate differences in event
-        participation.
-    -   Apply a Bonferroni correction to account for multiple
-        statistical tests.
+The event log contains one row per user event. The main fields are:
+
+| Field | Description |
+|---|---|
+| EventName | Event performed in the app |
+| DeviceIDHash | Unique user identifier |
+| EventTimestamp | Date and time of the event |
+| ExpId | Experiment group assigned to the user |
+
+The experiment groups are:
+
+| Group | Type | Font |
+|---|---|---|
+| 246 | Control A1 | Existing font |
+| 247 | Control A2 | Existing font |
+| 248 | Test B | New font |
+
+The original event log covers **25 July to 7 August 2019**. The analysis focuses on **1–7 August 2019**, because event activity becomes more complete and consistent from 1 August. The earlier period accounts for 1.16% of events and was excluded. During data validation, **413 duplicate records** were identified and removed.
+
+The source dataset is not included in the repository. The notebook reads a local tab-separated file named logs_exp_us.csv from the data directory.
+
+## Methodology
+
+1. **SQL querying** — use the SQL script to explore and query the event data.
+2. **Data preparation** — load the event log, standardise column names, inspect data types, and identify duplicate records.
+3. **Data validation** — review event and user counts, time coverage, and experiment-group distribution.
+4. **Conversion funnel analysis** — calculate unique users at each stage of the journey: MainScreenAppear → OffersScreenAppear → CartScreenAppear → PaymentScreenSuccessful.
+5. **A/A validation** — compare control groups 246 and 247 to assess whether their behaviour is statistically similar.
+6. **A/B comparison** — compare test group 248 with each control group and with the combined control groups using two-proportion z-tests.
+7. **Multiple-testing adjustment** — apply the Bonferroni correction across the 16 statistical tests.
 
 ## Key Findings
 
-### Sales Funnel
+### Conversion funnel
 
-The main purchase journey was identified as:
+| Funnel transition | User conversion |
+|---|---:|
+| Main screen → Offers screen | 61.91% |
+| Offers screen → Cart | 81.30% |
+| Cart → Successful payment | 94.78% |
 
-`MainScreenAppear → OffersScreenAppear → CartScreenAppear → PaymentScreenSuccessful`
+The largest loss occurs between the **main screen and the offers screen**. This transition is the clearest area for further product investigation.
 
-The largest drop-off occurs between the main screen and the offers
-screen: **61.91%** of users who reach the main screen proceed to the
-offers screen. Conversion is stronger in the later stages:
+### A/A/B experiment
 
--   **Offers screen → Cart:** 81.30%
--   **Cart → Successful payment:** 94.78%
+- The comparison between control groups 246 and 247 found no statistically significant differences for the events analysed. This supports treating the two control groups as behaviourally similar in this experiment.
+- The analysis performed **16 statistical tests** at a 0.05 significance level.
+- After Bonferroni correction, **none of the comparisons between the new-font group and the control groups were statistically significant**.
 
-This indicates that the beginning of the user journey is the main point
-to investigate for potential improvements.
+The experiment therefore provides insufficient statistical evidence that changing the app's fonts affected user behaviour or conversion.
 
-### A/A/B Test
+## Business Recommendations
 
-The comparison between control groups 246 and 247 found no statistically
-significant differences for the events analyzed, suggesting that the two
-control groups behaved similarly.
+- Investigate the transition from the main screen to the offers screen to understand why users do not progress.
+- Use product analytics to explore whether navigation, content visibility, or other experience factors may contribute to this drop-off.
+- Do not use this experiment as evidence that the new font improves conversion; the analysis did not identify a statistically significant effect.
+- For future design decisions, run further experiments with clearly defined success metrics and sufficient observation periods.
 
-The analysis then compared the new-font test group (248) with each
-control group and with both control groups combined. After applying the
-Bonferroni correction across the 16 statistical tests, **none of the
-differences were statistically significant**.
+## Visual Analysis
 
-The experiment therefore provides insufficient statistical evidence that
-changing the app's fonts affected user behavior or conversion.
-
-## Conclusion
-
-The funnel analysis highlights the transition from the main screen to
-the offers screen as the largest drop-off point in the purchase journey.
-This is a useful area for further investigation and product
-optimization.
-
-The A/A/B test did not find statistically significant evidence that the
-new fonts improved or harmed user behavior. Based on this experiment,
-there is not enough evidence to recommend changing the fonts as a way to
-improve app performance.
+The funnel charts, event analysis, and experiment comparisons are available in the Jupyter notebook.
 
 ## Repository Structure
 
-``` text
-├── notebooks
-    └── EDA.ipynb
-├── sql/
-    └── analysis.sql   
-└── README.md
-```
+- notebooks/EDA.ipynb — main analysis notebook
+- sql/analysis.sql — SQL queries
+- requirements.txt — project dependency file
+- .gitignore
+- README.md
 
-## Skills Demonstrated
+## How to Run
 
--   SQL querying and data exploration
--   Exploratory data analysis (EDA)
--   Data cleaning and validation
--   Duplicate detection and handling
--   Event-log analysis
--   Conversion funnel analysis
--   Data visualization
--   Hypothesis testing
--   Two-proportion z-tests
--   Multiple-comparison correction (Bonferroni)
--   Translating analytical results into business recommendations
+1. Clone the repository.
+2. Place the source event file at data/logs_exp_us.csv locally. The data folder and source file are not committed to this repository.
+3. Install the libraries used in the notebook: pandas, numpy, matplotlib, seaborn, scipy, statsmodels, and jupyter.
+4. Open notebooks/EDA.ipynb in Jupyter Notebook or JupyterLab.
+5. Run the notebook cells from top to bottom. If your local data location differs, update the pandas read_csv path.
+6. Review sql/analysis.sql for the SQL queries used in the project.
 
-------------------------------------------------------------------------
+## Limitations
 
-*This project was completed as a data analytics portfolio project. The
-findings and recommendations are based on the analysis documented in the
-SQL scripts and notebook.*
+- The analysis covers a short observation period: 1–7 August 2019.
+- The event data represents one app and one experiment; findings should not automatically be generalised to other products or periods.
+- The absence of statistically significant results does not prove that the font change has exactly zero effect.
+- The source dataset is not stored in this repository, so reproduction requires access to the original project data.
+
+## Author
+
+**Thais Cristina da Costa**
+
+[LinkedIn](https://www.linkedin.com/in/th%C3%A1is-cristina-6a3a4b212/) · [GitHub](https://github.com/thaisCrtn)
